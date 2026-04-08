@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universidades de México</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .estado-seccion {
+            margin-bottom: 60px;
+        }
+
+        .estado-titulo {
+            color: white;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .universidades-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .tarjeta {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .tarjeta:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .tarjeta-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo {
+            width: 400px;
+            height: 200px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #667eea;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tarjeta-contenido {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .universidad-nombre {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .campus-info {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .campus-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .mapa-seccion {
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 200px;
+            margin-bottom: 20px;
+        }
+
+        .mapa-seccion iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .campus-imagen {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .campus-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .botones-grupo {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-consulta {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-consulta:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .btn-registro {
+            background: #764ba2;
+            color: white;
+        }
+
+        .btn-registro:hover {
+            background: #653a8a;
+            transform: scale(1.05);
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-contenido {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5em;
+            margin: 0;
+        }
+
+        .cerrar {
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .cerrar:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-grupo {
+            margin-bottom: 20px;
+        }
+
+        .form-grupo label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-grupo input,
+        .form-grupo textarea,
+        .form-grupo select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-grupo input:focus,
+        .form-grupo textarea:focus,
+        .form-grupo select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-grupo textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-enviar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-enviar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancelar {
+            background: #e0e0e0;
+            color: #333;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-cancelar:hover {
+            background: #d0d0d0;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .estado-titulo {
+                font-size: 1.3em;
+            }
+
+            .universidades-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-contenido {
+                width: 95%;
+                margin: 20% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Universidades de México</h1>
+
+        <!-- YUCATÁN -->
+        <div class="estado-seccion">
+            <div class="estado-titulo">Yucatán</div>
+            <div class="universidades-grid">
+                <!-- Universidad Autónoma de Yucatán -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-Uady.webp" alt="Logo UADY">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Autónoma de Yucatán</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-UADY.jpg" alt="Campus UADY">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Mérida - Centro
+                        </div>
+                        <div class="mapa-seccion">
+                           <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3725.574779720962!2d-89.6255377239487!3d20.969584780665!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f56715ea53a46a3%3A0x32772278dfb5395!2sUniversidad%20Aut%C3%B3noma%20de%20Yucat%C3%A1n%20%7C%20UADY!5e0!3m2!1ses-419!2sus!4v1775505251938!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Autónoma de Yucatán')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Autónoma de Yucatán')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Universidad Anáhuac Mayab -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/logo-ANA-Merida.png" alt="Logo Anáhuac Mayab">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Anáhuac Mayab</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-ANAHUAC-MERIDA.webp" alt="Campus Anáhuac Mayab">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Mérida - Chablekal
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3513.1726928791827!2d-89.61061395734244!3d21.109499529215306!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f55d8bbf2392197%3A0xd7e0815b0417d0ab!2sUniversidad%20An%C3%A1huac%20Mayab!5e0!3m2!1ses-419!2sus!4v1775505379891!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Anáhuac Mayab')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Anáhuac Mayab')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Universidad Marista Mérida -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-UNI-Marista.png" alt="Logo Marista">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Marista Mérida</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-UNI-Marista.jpg" alt="Campus Marista">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Mérida - Centro
+                        </div>
+                        <div class="mapa-seccion">
+                           <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d141655.0214315563!2d-89.72554863301433!3d21.09615474868211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f56767f4e0e703f%3A0x1ff8d5832d6dc0ad!2sUniversidad%20Marista%20de%20M%C3%A9rida%20A.C.!5e0!3m2!1ses-419!2sus!4v1775505678558!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Marista Mérida')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Marista Mérida')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUINTANA ROO -->
+        <div class="estado-seccion">
+            <div class="estado-titulo">Quintana Roo</div>
+            <div class="universidades-grid">
+                <!-- Universidad del Caribe -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-UNI-Caribe.png" alt="Logo Unicaribe">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad del Caribe</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-UNI-Caribe.jpg" alt="Campus Unicaribe">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Cancún - Región 95
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3719.7923339475324!2d-86.82603072394359!3d21.200406980492147!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f4c2c298cab405b%3A0xc7ce34485e9b3b8!2sUniversidad%20del%20Caribe!5e0!3m2!1ses-419!2sus!4v1775505903235!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad del Caribe')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad del Caribe')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Universidad de Quintana Roo -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-QROO.png" alt="Logo UQROO">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad de Quintana Roo</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-de-QRRO.png" alt="Campus UQROO">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Chetumal - Avenida Insurgentes
+                        </div>
+                        <div class="mapa-seccion">
+                           <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.1291528451293!2d-88.27353412399965!3d18.52306488257102!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f5ba3680bc059a3%3A0x4a42708f5a15b93!2sUniversidad%20Aut%C3%B3noma%20del%20Estado%20de%20Quintana%20Roo!5e0!3m2!1ses-419!2sus!4v1775506024033!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad de Quintana Roo')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad de Quintana Roo')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Universidad Anáhuac Cancún -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/logo-uni-ANA-CANCUN.png" alt="Logo Anáhuac Cancún">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Anáhuac Cancún</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-ANAHUAC-Cancun.jpg" alt="Campus Anáhuac Cancún">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Cancún - Zona Hotelera
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4179.240195294504!2d-86.84721144454336!3d21.061488904906373!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f4e81de50fe2ad5%3A0x258582dbd189eca2!2sUniversidad%20An%C3%A1huac%20Canc%C3%BAn!5e0!3m2!1ses-419!2sus!4v1775506091680!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Anáhuac Cancún')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Anáhuac Cancún')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAMPECHE -->
+        <div class="estado-seccion">
+            <div class="estado-titulo">Campeche</div>
+            <div class="universidades-grid">
+                <!-- Universidad Autónoma de Campeche -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-UNI-Autonoma-de-Campeche.jpg" alt="Logo UAC">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Autónoma de Campeche</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-de-UNI-AUTO-de-Campeche.jpg" alt="Campus UAC">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Campeche - Centro
+                        </div>
+                        <div class="mapa-seccion">
+                           <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7506.569407489225!2d-90.55908332397324!3d19.827902981537704!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85f833a2657383b1%3A0x7d202a88f8a5139d!2sUniversidad%20Aut%C3%B3noma%20de%20Campeche!5e0!3m2!1ses-419!2sus!4v1775506232988!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Autónoma de Campeche')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Autónoma de Campeche')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instituto Tecnológico de Campeche -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-Tecde-campeche.jpg" alt="Logo ITC">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Instituto Tecnológico de Campeche</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-Tec-de-Campeche.jpg" alt="Campus ITC">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Campeche - Colonia Bonanza
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3754.0900472052367!2d-90.61979342397395!3d19.793779081564306!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85f9cd3ccae4ca83%3A0x808ee0c121896793!2sTecNM%20-%20Campeche!5e0!3m2!1ses-419!2sus!4v1775506364076!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Instituto Tecnológico de Campeche')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Instituto Tecnológico de Campeche')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Universidad Mundo Maya -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Logo-Uni-MundoMaya.png" alt="Logo Mundo Maya">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Mundo Maya</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-de-Mundo-Maya.jpg" alt="Campus Mundo Maya">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Campeche - Colonia Centro
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3865233.7161271316!2d-94.38548575090306!3d18.902943383533607!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85f839cae7650f45%3A0x8c481c17c9084efa!2sUniversidad%20Mundo%20Maya%2C%20Campus%20Campeche!5e0!3m2!1ses-419!2sus!4v1775506427564!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Mundo Maya')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Mundo Maya')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABASCO -->
+        <div class="estado-seccion">
+            <div class="estado-titulo">Tabasco</div>
+            <div class="universidades-grid">
+                <!-- Universidad Juárez Autónoma de Tabasco -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/logo-UNI-Autonoma-de-Tabasco.png" alt="Logo UJAT">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Juárez Autónoma de Tabasco</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-de-la-UNI-AUTO-TABASCO.jpg" alt="Campus UJAT">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Villahermosa - Chimalapa
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d971359.0081384089!2d-93.97943250000002!3d18.007972200000015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85edd8112ac0e48f%3A0x2f4b532e68e0cddc!2sUniversidad%20Ju%C3%A1rez%20Aut%C3%B3noma%20de%20Tabasco!5e0!3m2!1ses-419!2sus!4v1775506812428!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Juárez Autónoma de Tabasco')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Juárez Autónoma de Tabasco')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instituto Tecnológico de Villahermosa -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/UNI-TEC-de-tabasco-IV.webp" alt="Logo ITV">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Instituto Tecnológico de Villahermosa</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-Tec-de-IV.jpg" alt="Campus ITV">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Villahermosa - Bosques de Saloya
+                        </div>
+                        <div class="mapa-seccion">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3794.046379610413!2d-92.9062152240093!3d18.02305108297667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85edd879239171bd%3A0xae9e157e4228aad3!2sTecNM%20-%20Campus%20Villahermosa!5e0!3m2!1ses-419!2sus!4v1775507070493!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Instituto Tecnológico de Villahermosa')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Instituto Tecnológico de Villahermosa')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Universidad Tecnológica de Tabasco -->
+                <div class="tarjeta">
+                    <div class="tarjeta-header">
+                        <div class="logo">
+                            <img src="logos-mejorados/Tec-de-Tabasco.png" alt="Logo UTT">
+                        </div>
+                    </div>
+                    <div class="tarjeta-contenido">
+                        <div class="universidad-nombre">Universidad Tecnológica de Tabasco</div>
+                        <div class="campus-imagen">
+                            <img src="campus-mejorados/Campus-de-Tec-de-Tabasco.jpg" alt="Campus UTT">
+                        </div>
+                        <div class="campus-info">
+                            <div class="campus-label">Campus Principal:</div>
+                            Villahermosa - Plutarco Elías Calles
+                        </div>
+                        <div class="mapa-seccion">
+                           <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3797.0366151679805!2d-92.92980912401201!3d17.88374138309048!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85edb0b330000001%3A0xb837aa5219c21cea!2sUniversidad%20Tecnol%C3%B3gica%20de%20Tabasco!5e0!3m2!1ses-419!2sus!4v1775507153701!5m2!1ses-419!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="botones-grupo">
+                            <button class="btn btn-consulta" onclick="abrirModalConsulta('Universidad Tecnológica de Tabasco')">Consulta</button>
+                            <button class="btn btn-registro" onclick="abrirModalRegistro('Universidad Tecnológica de Tabasco')">Registro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONSULTA -->
+    <div id="modalConsulta" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h2>Formulario de Consulta</h2>
+                <button class="cerrar" onclick="cerrarModal('modalConsulta')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="universidadConsulta" style="background: #f5f5f5; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; color: #667eea;"></div>
+                <form id="formConsulta">
+                    <div class="form-grupo">
+                        <label for="nombreConsulta">Nombre Completo *</label>
+                        <input type="text" id="nombreConsulta" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="emailConsulta">Correo Electrónico *</label>
+                        <input type="email" id="emailConsulta" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="telefonoConsulta">Teléfono *</label>
+                        <input type="tel" id="telefonoConsulta" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="asuntoConsulta">Asunto *</label>
+                        <input type="text" id="asuntoConsulta" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="mensajeConsulta">Mensaje *</label>
+                        <textarea id="mensajeConsulta" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancelar" onclick="cerrarModal('modalConsulta')">Cancelar</button>
+                <button class="btn-enviar" onclick="enviarConsulta()">Enviar Consulta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRO -->
+    <div id="modalRegistro" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h2>Formulario de Registro</h2>
+                <button class="cerrar" onclick="cerrarModal('modalRegistro')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="universidadRegistro" style="background: #f5f5f5; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; color: #764ba2;"></div>
+                <form id="formRegistro">
+                    <div class="form-grupo">
+                        <label for="nombreRegistro">Nombre Completo *</label>
+                        <input type="text" id="nombreRegistro" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="apellidoRegistro">Apellidos *</label>
+                        <input type="text" id="apellidoRegistro" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="emailRegistro">Correo Electrónico *</label>
+                        <input type="email" id="emailRegistro" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="telefonoRegistro">Teléfono *</label>
+                        <input type="tel" id="telefonoRegistro" required>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="curpRegistro">CURP *</label>
+                        <input type="text" id="curpRegistro" required placeholder="Ej: ABCD112233HDFRRL01">
+                    </div>
+                    <div class="form-grupo">
+                        <label for="carreraRegistro">Carrera de Interés *</label>
+                        <select id="carreraRegistro" required>
+                            <option value="">Selecciona una carrera</option>
+                            <option value="Ingeniería en Sistemas">Ingeniería en Sistemas</option>
+                            <option value="Administración de Empresas">Administración de Empresas</option>
+                            <option value="Derecho">Derecho</option>
+                            <option value="Medicina">Medicina</option>
+                            <option value="Ingeniería Civil">Ingeniería Civil</option>
+                            <option value="Contabilidad">Contabilidad</option>
+                            <option value="Psicología">Psicología</option>
+                            <option value="Educación">Educación</option>
+                        </select>
+                    </div>
+                    <div class="form-grupo">
+                        <label for="escuelaRegistro">Escuela Preparatoria de Procedencia</label>
+                        <input type="text" id="escuelaRegistro">
+                    </div>
+                    <div class="form-grupo">
+                        <label for="calificacionesRegistro">Promedio de Calificaciones</label>
+                        <input type="number" id="calificacionesRegistro" min="0" max="10" step="0.1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancelar" onclick="cerrarModal('modalRegistro')">Cancelar</button>
+                <button class="btn-enviar" onclick="enviarRegistro()">Completar Registro</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Abrir modal de consulta
+        function abrirModalConsulta(universidad) {
+            document.getElementById('modalConsulta').style.display = 'block';
+            document.getElementById('universidadConsulta').textContent = 'Universidad: ' + universidad;
+            document.getElementById('formConsulta').reset();
+        }
+
+        // Abrir modal de registro
+        function abrirModalRegistro(universidad) {
+            document.getElementById('modalRegistro').style.display = 'block';
+            document.getElementById('universidadRegistro').textContent = 'Universidad: ' + universidad;
+            document.getElementById('formRegistro').reset();
+        }
+
+        // Cerrar modal
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Enviar consulta
+        function enviarConsulta() {
+            const nombre = document.getElementById('nombreConsulta').value;
+            const email = document.getElementById('emailConsulta').value;
+            const telefono = document.getElementById('telefonoConsulta').value;
+            const asunto = document.getElementById('asuntoConsulta').value;
+            const mensaje = document.getElementById('mensajeConsulta').value;
+            
+            if (nombre && email && telefono && asunto && mensaje) {
+                alert('¡Consulta enviada exitosamente!\n\nDatos:\nNombre: ' + nombre + '\nEmail: ' + email + '\nTeléfono: ' + telefono + '\n\nNos pondremos en contacto pronto.');
+                cerrarModal('modalConsulta');
+            } else {
+                alert('Por favor completa todos los campos requeridos');
+            }
+        }
+
+        // Enviar registro
+        function enviarRegistro() {
+            const nombre = document.getElementById('nombreRegistro').value;
+            const apellido = document.getElementById('apellidoRegistro').value;
+            const email = document.getElementById('emailRegistro').value;
+            const telefono = document.getElementById('telefonoRegistro').value;
+            const curp = document.getElementById('curpRegistro').value;
+            const carrera = document.getElementById('carreraRegistro').value;
+            
+            if (nombre && apellido && email && telefono && curp && carrera) {
+                alert('¡Registro completado exitosamente!\n\nDatos:\nNombre: ' + nombre + ' ' + apellido + '\nCarrera: ' + carrera + '\n\nTe enviaremos confirmación al correo: ' + email);
+                cerrarModal('modalRegistro');
+            } else {
+                alert('Por favor completa todos los campos requeridos (*)');
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modalConsulta = document.getElementById('modalConsulta');
+            const modalRegistro = document.getElementById('modalRegistro');
+            
+            if (event.target === modalConsulta) {
+                modalConsulta.style.display = 'none';
+            }
+            if (event.target === modalRegistro) {
+                modalRegistro.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
